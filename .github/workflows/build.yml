@@ -23,7 +23,7 @@ jobs:
   # One job for all: Mac runners are scarce, and every further job queues again.
   app:
     name: App tests
-    runs-on: macos-latest
+    runs-on: warp-macos-26-arm64-6x
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -55,7 +55,7 @@ jobs:
           if-no-files-found: ignore
   ipa:
     name: IPA
-    runs-on: macos-latest
+    runs-on: warp-macos-26-arm64-6x
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
