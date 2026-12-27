@@ -4,10 +4,12 @@ import SwiftUI
 @main
 struct FirnApp: App {
     @State private var store: Store
-    @State private var recorder = Recorder()
+    @State private var recorder: Recorder
     @Environment(\.scenePhase) private var phase
 
     init() {
+        let r = Recorder()
+        _recorder = State(initialValue: r)
         #if DEBUG
         // Screenshots start from an empty folder of their own.
         if ProcessInfo.processInfo.environment["FIRN_IMPORT"] != nil {
@@ -18,6 +20,8 @@ struct FirnApp: App {
         }
         #endif
         _store = State(initialValue: Store())
+        // Here and not in a view: iOS can restart the app in the background, where no view appears.
+        r.resume()
     }
 
     var body: some Scene {
@@ -26,15 +30,17 @@ struct FirnApp: App {
                 .environment(store).environment(recorder)
                 .tint(Ink.accent)
                 .task {
-                    recorder.resume()
                     await store.start()
                     #if DEBUG
                     await demo()
                     #endif
                 }
-                .onChange(of: phase) { UIApplication.shared.isIdleTimerDisabled = recorder.isRecording && UserDefaults.standard.bool(forKey: "awake") }
+                .onChange(of: phase) { stayAwake() }
+                .onChange(of: recorder.isRecording) { stayAwake() }
         }
     }
+
+    private func stayAwake() { UIApplication.shared.isIdleTimerDisabled = recorder.isRecording && UserDefaults.standard.bool(forKey: "awake") }
 
     #if DEBUG
     private func demo() async {

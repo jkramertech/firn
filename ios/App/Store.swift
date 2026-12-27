@@ -97,6 +97,11 @@ final class Store {
 
     // MARK: Import
 
+    /// Whether a day is already here, perhaps recorded by another app at the same time.
+    private func has(_ d: Day) -> Bool {
+        days.contains { $0.id == d.id || min($0.end, d.end) - max($0.start, d.start) > 0.5 * min($0.end - $0.start, d.end - d.start) }
+    }
+
     struct ImportResult: Identifiable { let id = UUID(); var added = 0, known = 0, failed = 0 }
 
     func importFiles(_ urls: [URL]) async -> ImportResult {
@@ -115,7 +120,7 @@ final class Store {
             for (n, i) in found.enumerated() {
                 working = L("Importing %d of %d", n + 1, found.count)
                 // The same day twice, or a day this app recorded alongside, is not imported again.
-                if days.contains(where: { abs($0.start - i.day.start) < 120 }) { r.known += 1; continue }
+                if has(i.day) { r.known += 1; continue }
                 let d = await Task.detached { var d = i.day; d.analyse(i.points, pistes: map); return d }.value
                 do { try add(d, i.points); r.added += 1 } catch { r.failed += 1 }
             }
@@ -146,7 +151,7 @@ final class Store {
         let places = [url, url.appending(path: "Days"), url.appending(path: Backup.name).appending(path: "Days")]
         for place in places {
             for d in await Task.detached(operation: { Store.read(place) }).value {
-                if days.contains(where: { $0.id == d.id || abs($0.start - d.start) < 120 }) { r.known += 1; continue }
+                if has(d) { r.known += 1; continue }
                 guard let p = try? Data(contentsOf: place.appending(path: "\(d.id).points")) else { r.failed += 1; continue }
                 do { try add(d, PointFile.decode(p)); r.added += 1 } catch { r.failed += 1 }
             }

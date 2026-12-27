@@ -22,6 +22,9 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     /// Since when no usable fix has come in, for the "searching" note.
     private(set) var lastFix: Date?
 
+    /// Counts up whenever runs and lifts were worked out again.
+    private(set) var revision = 0
+
     var isRecording: Bool { day != nil }
 
     @ObservationIgnored private let manager = CLLocationManager()
@@ -177,7 +180,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             let r = await Task.detached { [d] in var x = d; x.analyse(p, pistes: map); x.end = Date().timeIntervalSince1970; return x }.value
             if var now = day, now.id == r.id {
                 now.segments = r.segments; now.totals = r.totals; now.ridge = r.ridge; now.area = r.area
-                day = now
+                day = now; revision += 1
             }
             analysing = false
         }

@@ -10,6 +10,7 @@ struct SkiView: View {
     @State private var stopping = false
     @State private var empty: (Day, [Point])?
     @State private var problem: String?
+    @State private var tracks: [Track] = []
 
     var body: some View {
         Group { if recorder.isRecording { live } else { idle } }
@@ -71,7 +72,7 @@ struct SkiView: View {
             TabView(selection: $page) {
                 speedPage(day).tag(0)
                 statsPage(day).tag(1)
-                PisteMapView(tracks: [Track(day: day, points: recorder.points)], follow: true, bottomInset: 60).ignoresSafeArea(edges: .top).tag(2)
+                PisteMapView(tracks: tracks, follow: true, bottomInset: 60).ignoresSafeArea(edges: .top).tag(2)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(L("Today")).font(.poster(46))
@@ -86,6 +87,12 @@ struct SkiView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .background(page == 0 ? Palette.now().near : Ink.page)
             .overlay(alignment: .top) { warning }
+            // The line on the map follows every few seconds, and only while someone looks at it.
+            .task(id: page == 2 ? recorder.revision : -1) {
+                guard page == 2 else { return }
+                let p = recorder.points
+                tracks = [await Task.detached { Track(day: day, points: p) }.value]
+            }
         }
     }
 
