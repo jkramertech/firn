@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "To record your runs and lifts, also while the screen is locked. Your location stays on this phone.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "To record your runs and lifts, also while the screen is locked. Your location stays on this phone.";
+"NSMotionUsageDescription" = "To measure your altitude exactly with the barometer.";

@@ -1,0 +1,9 @@
+.build/
+ios/build/
+ios/*.xcodeproj
+__pycache__/
+.DS_Store
+# Real ski days say where someone was. They never belong in here.
+*.skiz
+*.points
+/Backup*.zip

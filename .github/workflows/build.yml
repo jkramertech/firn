@@ -1,0 +1,88 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "design/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test --package-path Core
+  app:
+    name: ${{ matrix.test }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [testDays, testStatsAndSettings, testReplay, testRecording, testRecordForReal]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Project
+        run: |
+          python3 tools/check_strings.py
+          brew install xcodegen
+          cd ios && mkdir -p build && xcodegen generate
+      - name: Test in the simulator
+        run: |
+          set -o pipefail
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | test("SimRuntime.iOS")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl ui "$id" appearance ${{ matrix.test == 'testStatsAndSettings' && 'dark' || 'light' }}
+          xcrun simctl location "$id" start --speed=12 46.9800,10.3100 46.9700,10.3200 46.9600,10.3300
+          xcodebuild test -project ios/Firn.xcodeproj -scheme Firn -destination "id=$id" -derivedDataPath ios/build/dd \
+            -only-testing:FirnUITests/WalkTests/${{ matrix.test }} -parallel-testing-enabled NO 2>&1 | tee ios/build/test.log | xcbeautify --renderer github-actions
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.test }}
+          path: |
+            ios/build/shots
+            ios/build/test.log
+          if-no-files-found: ignore
+  ipa:
+    name: IPA
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unsigned IPA
+        run: |
+          set -o pipefail
+          brew install xcodegen
+          cd ios && mkdir -p build && xcodegen generate
+          xcodebuild build -project Firn.xcodeproj -scheme Firn -configuration Release -destination generic/platform=iOS \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee build/build.log | xcbeautify --renderer github-actions
+          mkdir -p build/ipa/Payload && cp -R build/dd/Build/Products/Release-iphoneos/Firn.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Firn.ipa Payload); ls -l build/Firn.ipa
+      - uses: actions/upload-artifact@v7
+        with: { name: ipa, path: ios/build/Firn.ipa }
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [core, app, ipa]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: ipa }
+      - name: Publish the IPA with a SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/make_source.py "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" Firn.ipa > source.json
+          gh release create "$GITHUB_REF_NAME" Firn.ipa source.json --title "Firn ${GITHUB_REF_NAME#v}" --generate-notes

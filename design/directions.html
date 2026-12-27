@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Firn design directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Archivo:wdth,wght@75..125,500..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+section{margin:0 0 44px}
+section>h2{font-size:18px;font-weight:650;margin-bottom:4px}
+section>p{color:var(--muted-foreground);font-size:14px;line-height:1.5;margin-bottom:16px;max-width:62ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;justify-items:center}
+.ph{container-type:inline-size;width:100%;max-width:330px;aspect-ratio:9/19.2;border-radius:40px;overflow:hidden;position:relative;border:1px solid var(--border)}
+.s{position:absolute;inset:0;padding:13cqw 6.5cqw 7cqw;display:flex;flex-direction:column;font-size:4.3cqw;line-height:1.25;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw}
+.grow{flex:1;min-height:0}
+svg{display:block;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;height:17cqw;font-weight:600;font-size:5.2cqw}
+
+/* A instrument */
+.a{background:#0c0f12;color:#f3f6f7;font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:5cqw}
+.a .dim{color:#93a0a8}
+.a .state{color:#ff6a2b;font-weight:600;font-size:6.4cqw}
+.a .speed{font-size:63cqw;line-height:.78;font-weight:600;letter-spacing:-.03em;margin:9cqw 0 3cqw -1.5cqw}
+.a .cells{display:grid;grid-template-columns:1fr 1fr;margin-top:auto}
+.a .cells div{padding:3.6cqw 0;border-top:1px solid #2b343a}
+.a .cells b{display:block;font-size:14cqw;line-height:1;font-weight:600}
+.a .btn{background:#ff6a2b;color:#0c0f12;border-radius:4cqw;margin-top:4cqw;font-size:6.6cqw}
+.a .li{padding:2.7cqw 0;border-top:1px solid #2b343a;display:grid;grid-template-columns:7cqw 1fr auto auto;gap:3cqw;align-items:baseline}
+.a h3{font-size:11cqw;line-height:1;font-weight:600}
+
+/* B topographic */
+.b{background:#f3f7f9;color:#152733;font-family:"Newsreader",serif;font-size:4.6cqw}
+.b .topo{position:absolute;inset:0;height:100%}
+.b .dim{color:#4d6675}
+.b .plate{background:#f3f7f9;position:relative}
+.b .speed{font-size:35cqw;line-height:.9;letter-spacing:-.04em}
+.b .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;padding:4cqw 0}
+.b .cells b{display:block;font-weight:500;font-size:8.6cqw;line-height:1.1}
+.b .btn{border:1.5px solid #152733;border-radius:99px;position:relative;background:#f3f7f9}
+.b .li{display:grid;grid-template-columns:1fr auto auto;gap:4cqw;padding:2.4cqw 0;border-top:1px solid #c5d5de}
+.b h3{font-weight:500;font-size:10cqw;line-height:1.05;letter-spacing:-.02em}
+
+/* C poster */
+.c{background:#f6c445;color:#132a52;font-family:"Archivo",sans-serif;font-weight:600}
+.c .art{position:absolute;left:0;right:0;bottom:0;height:100%}
+.c .z{position:relative}
+.c .speed{font-size:49cqw;line-height:.8;font-weight:900;font-stretch:75%;letter-spacing:-.04em;margin:3cqw 0 2cqw -1cqw}
+.c .foot{position:relative;margin-top:auto;color:#fff}
+.c .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;margin-bottom:5cqw}
+.c .cells b{display:block;font-size:10cqw;line-height:1.05;font-weight:850;font-stretch:80%}
+.c .btn{background:#fff;color:#132a52;border-radius:0;font-weight:800}
+.c h3{font-size:17cqw;line-height:.86;font-weight:900;font-stretch:78%;letter-spacing:-.03em}
+.c .li{display:grid;grid-template-columns:1fr auto auto;gap:4cqw;padding:2.3cqw 0;border-top:1px solid #ffffff55}
+</style>
+</head>
+<body>
+<section>
+  <h2>A. Mountain instrument</h2>
+  <p>One huge number, one signal colour. Built to be read in a second with goggles on. Gets a matching light mode.</p>
+  <div class="pair">
+    <div class="ph"><div class="s a">
+      <div class="row"><span class="state">Run 9</span><span class="dim">13:42</span></div>
+      <div>Piste 14, red</div>
+      <div class="speed">47</div>
+      <div class="row dim"><span>km/h</span><span>Top today 71</span></div>
+      <div class="cells">
+        <div><span class="dim">Vertical, m</span><b>3 840</b></div><div><span class="dim">Distance, km</span><b>28.4</b></div>
+        <div><span class="dim">Altitude, m</span><b>2 316</b></div><div><span class="dim">Ski time</span><b>1:52</b></div>
+      </div>
+      <div class="btn">Hold to stop</div>
+    </div></div>
+    <div class="ph"><div class="s a">
+      <div class="row"><h3>Sunday</h3><span class="dim">9:04 to 15:31</span></div>
+      <div class="grow" style="margin:4cqw -6.5cqw;background:#151b20"><svg class="map" data-c="#26313a" data-r="#ff6a2b" data-l="#93a0a8" style="height:100%"></svg></div>
+      <svg class="prof" data-r="#ff6a2b" data-l="#5d6b74" style="height:22cqw;margin-bottom:3cqw"></svg>
+      <div class="li"><b>9</b><span>Piste 14</span><span class="dim">512 m</span><span>71 km/h</span></div>
+      <div class="li"><b>8</b><span>Piste 7</span><span class="dim">430 m</span><span>58 km/h</span></div>
+      <div class="li dim"><span></span><span>Gondola</span><span>498 m</span><span>9 min</span></div>
+      <div class="li"><b>7</b><span>Piste 7a</span><span class="dim">388 m</span><span>63 km/h</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>B. Topographic</h2>
+  <p>A winter map you draw by skiing. Blue glacier contours, a red track, quiet type. Strongest when looking back at a day.</p>
+  <div class="pair">
+    <div class="ph"><div class="s b">
+      <svg class="topo map" data-c="#a9c8d9" data-r="#d3203a" data-l="#152733"></svg>
+      <div class="plate row" style="padding:2cqw 3cqw"><span>Run 9, Piste 14</span><span class="dim">13:42</span></div>
+      <div class="grow"></div>
+      <div class="plate" style="margin:0 -6.5cqw 0;padding:5cqw 6.5cqw 0">
+        <div class="row"><span class="speed">47</span><span class="dim" style="text-align:right">km/h<br>top 71</span></div>
+        <div class="cells"><div><b>3 840</b><span class="dim">m vertical</span></div><div><b>28.4</b><span class="dim">km</span></div><div><b>1:52</b><span class="dim">skiing</span></div></div>
+        <div class="btn">Hold to stop</div>
+        <div style="height:7cqw;margin-bottom:-7cqw"></div>
+      </div>
+    </div></div>
+    <div class="ph"><div class="s b">
+      <h3>Sunday,<br>28 December</h3>
+      <div class="dim" style="margin-top:2cqw">9 runs, 3 840 m down, top speed 71 km/h</div>
+      <div class="grow" style="margin:4cqw -6.5cqw"><svg class="map" data-c="#a9c8d9" data-r="#d3203a" data-l="#152733" style="height:100%"></svg></div>
+      <svg class="prof" data-r="#d3203a" data-l="#7f98a6" style="height:20cqw;margin-bottom:3cqw"></svg>
+      <div class="li"><span>Piste 14</span><span class="dim">512 m</span><span>71 km/h</span></div>
+      <div class="li"><span>Piste 7</span><span class="dim">430 m</span><span>58 km/h</span></div>
+      <div class="li"><span class="dim">Gondola</span><span class="dim">498 m</span><span class="dim">9 min</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>C. Alpine poster</h2>
+  <p>Flat colour and mountain shapes. The sky follows the time of day, and every finished day becomes its own poster.</p>
+  <div class="pair">
+    <div class="ph"><div class="s c">
+      <svg class="art" viewBox="0 0 100 213" preserveAspectRatio="none"><circle cx="76" cy="84" r="13" fill="#e8472b"/><path d="M0 132 24 96 38 114 62 78 100 128V213H0Z" fill="#2f6db5"/><path d="M62 78 48 99 57 96 63 104 70 97 79 100Z" fill="#fff"/><path d="M24 96 15 110 23 107 28 112 33 108Z" fill="#fff"/><path d="M0 150 40 122 100 156V213H0Z" fill="#fff"/><path d="M0 172 58 140 100 162V213H0Z" fill="#132a52"/></svg>
+      <div class="z row"><span>Run 9</span><span>13:42</span></div>
+      <div class="z speed">47</div>
+      <div class="z row"><span>km/h</span><span>Top 71</span></div>
+      <div class="foot"><div class="cells"><div><b>3 840</b>m down</div><div><b>28.4</b>km</div><div><b>1:52</b>skiing</div></div><div class="btn">Hold to stop</div></div>
+    </div></div>
+    <div class="ph"><div class="s c" style="background:#e8472b;color:#fff">
+      <svg class="art" viewBox="0 0 100 213" preserveAspectRatio="none"><circle cx="24" cy="62" r="11" fill="#f6c445"/><path d="M0 112 30 80 48 98 72 58 100 96V213H0Z" fill="#132a52"/><path d="M72 58 57 83 66 79 72 88 79 80 89 81Z" fill="#fff"/><path d="M0 128 46 100 100 130V213H0Z" fill="#fff"/><path d="M66 111C50 117 74 122 56 128S68 138 50 146" fill="none" stroke="#e8472b" stroke-width="1.4"/><path d="M0 150 60 138 100 146V213H0Z" fill="#2f6db5"/></svg>
+      <h3 class="z">3 840 metres down</h3>
+      <div class="z" style="margin-top:3cqw">Sunday, 28 December</div>
+      <div class="foot">
+        <div class="li"><span>Piste 14</span><span>512 m</span><span>71 km/h</span></div>
+        <div class="li"><span>Piste 7</span><span>430 m</span><span>58 km/h</span></div>
+        <div class="li"><span>Gondola</span><span>498 m</span><span>9 min</span></div>
+        <div class="li"><span>Piste 7a</span><span>388 m</span><span>63 km/h</span></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const add=(s,d,st,w,dash)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',st);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');p.setAttribute('vector-effect','non-scaling-stroke');if(dash)p.setAttribute('stroke-dasharray',dash);s.appendChild(p)};
+const G=[[62,45,34,1],[25,85,26,.75],[85,120,30,.7],[35,150,34,.55],[10,20,22,.5],[70,190,30,.5]];
+const h=(x,y)=>G.reduce((a,[cx,cy,r,m])=>a+m*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*r*r*.45)),0)+.05*Math.sin(x/7+y/11)+.04*Math.sin(y/6-x/9);
+function contour(level){let d='';const n=2.5;for(let y=0;y<213;y+=n)for(let x=0;x<100;x+=n){const v=[h(x,y),h(x+n,y),h(x+n,y+n),h(x,y+n)],p=[[x,y],[x+n,y],[x+n,y+n],[x,y+n]],c=[];for(let i=0;i<4;i++){const j=(i+1)%4;if((v[i]<level)!==(v[j]<level)){const t=(level-v[i])/(v[j]-v[i]);c.push([(p[i][0]+t*(p[j][0]-p[i][0])).toFixed(1),(p[i][1]+t*(p[j][1]-p[i][1])).toFixed(1)])}}for(let k=0;k+1<c.length;k+=2)d+=`M${c[k]}L${c[k+1]}`}return d}
+const levels=[];for(let l=.08;l<1.2;l+=.08)levels.push(contour(l));
+document.querySelectorAll('.map').forEach(s=>{s.setAttribute('viewBox','0 0 100 213');s.setAttribute('preserveAspectRatio','xMidYMid slice');levels.forEach((d,i)=>add(s,d,s.dataset.c,i%5==4?1.5:.8));
+add(s,'M34 128L61 72M61 72L84 98',s.dataset.l,1.4,'5 4');
+add(s,'M61 72C48 78 58 86 47 91S50 103 40 109 43 120 34 128M61 72C70 78 60 88 66 96S52 106 57 114 42 122 34 128M84 98C74 104 80 110 68 113S52 124 34 128',s.dataset.r,2.6)});
+document.querySelectorAll('.prof').forEach(s=>{s.setAttribute('viewBox','0 0 100 30');s.setAttribute('preserveAspectRatio','none');let x=0,y=27;[[7,4,27],[6,9,24],[8,3,26],[6,8,22],[7,3,20],[5,6,27],[7,4,25],[6,10,27],[7,3,28]].forEach(([w,t,b])=>{const u=w*.62,r=w*.8;add(s,`M${x} ${y}L${x+u} ${t}`,s.dataset.l,1.5);add(s,`M${x+u} ${t}C${x+u+r*.4} ${t+3} ${x+u+r*.5} ${b-6} ${x+u+r} ${b}`,s.dataset.r,2.4);x+=u+r+1.7;y=b})});
+</script>
+</body>
+</html>
