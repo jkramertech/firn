@@ -34,6 +34,8 @@ final class WalkTests: XCTestCase {
         app.scrollViews.buttons.firstMatch.tap()
         XCTAssert(app.buttons["day.menu"].waitForExistence(timeout: 10))
         sleep(2); shot("03-day")
+        app.descendants(matching: .any)["day.map"].tap(); sleep(8); shot("03b-full-map")
+        app.buttons["map.close"].tap(); sleep(1)
         for i in 4...8 { app.swipeUp(velocity: 900); sleep(i == 4 ? 6 : 1); shot("0\(i)-day") }
         app.scrollViews.buttons.element(boundBy: app.scrollViews.buttons.count - 1).tap()
         sleep(6); shot("09-run"); app.swipeUp(); sleep(1); shot("10-run")

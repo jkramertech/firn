@@ -88,7 +88,7 @@ struct SegmentRow: View {
                     RoundedRectangle(cornerRadius: 9).fill(segment.grade > 0 ? Grade.color(segment.grade) : Ink.red)
                     Text("\(number)").font(.archivo(16, 800, width: 88, scales: false)).foregroundStyle(.white)
                 } else {
-                    Image(systemName: segment.kind.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Ink.quiet)
+                    StateIcon(state: segment.kind.rawValue, lift: segment.liftType).foregroundStyle(Ink.quiet)
                 }
             }
             .frame(width: 34, height: 34)

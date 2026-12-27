@@ -102,7 +102,7 @@ struct SkiView: View {
             Mountains(palette: p, ridge: day.ridge, horizon: 0.40).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Label(headline, systemImage: recorder.state.icon).font(.archivo(20, 800, width: 90, scales: false)).lineLimit(1)
+                    Label { Text(headline) } icon: { StateIcon(state: recorder.state.rawValue, lift: recorder.liftType) }.font(.archivo(20, 800, width: 90, scales: false)).lineLimit(1)
                     Spacer()
                     Text(day.date, style: .timer).font(.archivo(17, 700, scales: false)).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 90, alignment: .trailing)
                 }

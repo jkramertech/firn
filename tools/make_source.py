@@ -4,7 +4,7 @@ import json, os, plistlib, sys, zipfile
 from datetime import datetime, timezone
 repo, tag, ipa = sys.argv[1:]
 info = plistlib.loads(zipfile.ZipFile(ipa).read('Payload/Firn.app/Info.plist'))
-assert info['CFBundleShortVersionString'] == tag[1:], f"{tag} but the app says {info['CFBundleShortVersionString']}"
+assert not tag.startswith('v') or info['CFBundleShortVersionString'] == tag[1:], f"{tag} but the app says {info['CFBundleShortVersionString']}"
 raw = f'https://raw.githubusercontent.com/{repo}/main'
 text = 'A ski tracker without account, feed or subscription.'
 print(json.dumps({

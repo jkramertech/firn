@@ -50,7 +50,10 @@ def convert(line):
     f = json.loads(line.rstrip().rstrip(',').removesuffix(']}') if line.rstrip().endswith(']}') and not line.rstrip().endswith('}}') else line.rstrip().rstrip(','))
     p, g = f['properties'], f['geometry']
     if p.get('status') not in (None, 'operating'): return []
-    if p['type'] == 'lift': kind, grade = LIFT, LIFTS.get(p.get('liftType'), 0)
+    if p['type'] == 'lift':
+        # Farm and utility cableways are in the data too. What skiers ride belongs to a ski area.
+        if not any('downhill' in (a['properties'].get('activities') or []) for a in p.get('skiAreas') or []): return []
+        kind, grade = LIFT, LIFTS.get(p.get('liftType'), 0)
     else:
         uses = p.get('uses') or []
         if 'downhill' in uses: kind = RUN

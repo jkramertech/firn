@@ -89,7 +89,12 @@ public struct Segment: Codable, Hashable, Identifiable, Sendable {
 
     public var name: String? {
         var seen: [String] = []
-        for p in pieces where !p.name.isEmpty && !seen.contains(p.name) { seen.append(p.name) }
+        for p in pieces where !p.name.isEmpty {
+            // "1 Express (Valley-Middle)" and "1 Express (Middle-Top)" ridden in one go are just "1 Express".
+            let base = p.name.components(separatedBy: " (")[0]
+            if kind == .lift, let i = seen.firstIndex(where: { $0.components(separatedBy: " (")[0] == base }) { if seen[i] != p.name { seen[i] = base } }
+            else if !seen.contains(p.name) { seen.append(p.name) }
+        }
         return seen.isEmpty ? nil : seen.joined(separator: ", ")
     }
 

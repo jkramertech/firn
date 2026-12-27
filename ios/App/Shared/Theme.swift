@@ -70,11 +70,17 @@ func stateName(_ s: String) -> String {
     }
 }
 
-func stateIcon(_ s: String) -> String {
-    switch s {
-    case "run": "figure.skiing.downhill"
-    case "lift": "cablecar"
-    case "climb": "figure.hiking"
-    default: "cup.and.saucer.fill"
+/// The sign for what was done. Apple has no gondola or chairlift: its "cablecar" is a tram.
+struct StateIcon: View {
+    let state: String
+    var lift = 0
+    var size: CGFloat = 18
+
+    var body: some View {
+        Group {
+            if state == "lift" { Image([3, 4].contains(lift) ? "chairlift" : (5...10).contains(lift) ? "draglift" : "gondola").resizable().scaledToFit().frame(width: size * 1.2, height: size * 1.2) }
+            else { Image(systemName: state == "run" ? "figure.skiing.downhill" : state == "climb" ? "figure.hiking" : "cup.and.saucer.fill").font(.system(size: size, weight: .semibold)) }
+        }
+        .accessibilityHidden(true)
     }
 }

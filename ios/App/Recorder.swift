@@ -191,6 +191,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         return s.pieces.last { !$0.name.isEmpty }?.name ?? ""
     }
 
+    var liftType: Int { state == .lift ? day?.segments.last { $0.kind == .lift }?.liftType ?? 0 : 0 }
+
     /// The number of the run being skied, or of the last one.
     var runNumber: Int { day?.totals.runs ?? 0 }
 

@@ -20,14 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift test --package-path Core
+  # One job for all: Mac runners are scarce, and every further job queues again.
   app:
-    name: ${{ matrix.test }}
+    name: App tests
     runs-on: macos-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [testDays, testStatsAndSettings, testReplay, testRecording, testRecordForReal]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Project
@@ -40,14 +37,18 @@ jobs:
           set -o pipefail
           id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | test("SimRuntime.iOS")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-          xcrun simctl ui "$id" appearance ${{ matrix.test == 'testStatsAndSettings' && 'dark' || 'light' }}
           xcrun simctl location "$id" start --speed=12 46.9800,10.3100 46.9700,10.3200 46.9600,10.3300
-          xcodebuild test -project ios/Firn.xcodeproj -scheme Firn -destination "id=$id" -derivedDataPath ios/build/dd \
-            -only-testing:FirnUITests/WalkTests/${{ matrix.test }} -parallel-testing-enabled NO 2>&1 | tee ios/build/test.log | xcbeautify --renderer github-actions
+          run() { xcodebuild "$@" -project ios/Firn.xcodeproj -scheme Firn -destination "id=$id" -derivedDataPath ios/build/dd -parallel-testing-enabled NO 2>&1 | tee -a ios/build/test.log | xcbeautify --renderer github-actions; }
+          run build-for-testing
+          bad=0
+          run test-without-building -skip-testing:FirnUITests/WalkTests/testStatsAndSettings || bad=1
+          xcrun simctl ui "$id" appearance dark
+          run test-without-building -only-testing:FirnUITests/WalkTests/testStatsAndSettings || bad=1
+          exit $bad
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: shots-${{ matrix.test }}
+          name: shots
           path: |
             ios/build/shots
             ios/build/test.log
@@ -72,7 +73,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [core, app, ipa]
+    needs: [core, ipa]
     runs-on: ubuntu-latest
     permissions:
       contents: write

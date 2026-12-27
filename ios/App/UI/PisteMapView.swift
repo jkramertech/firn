@@ -48,6 +48,15 @@ func speedColor(_ x: Double) -> UIColor {
     return UIColor(red: a.0 + (b.0 - a.0) * t, green: a.1 + (b.1 - a.1) * t, blue: a.2 + (b.2 - a.2) * t, alpha: 1)
 }
 
+/// None of these is a piste colour: red and blue already mean difficulty on a map.
+func trackColor(_ k: Kind) -> UIColor {
+    switch k {
+    case .run: UIColor(Color(hex: 0xFFD21F))
+    case .climb: UIColor(Color(hex: 0x4FE0D0))
+    default: .white
+    }
+}
+
 struct SpeedLegend: View {
     let top: Double
     var body: some View {
@@ -69,8 +78,8 @@ struct PisteMapView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> MKMapView {
-        let m = MKMapView()
+    func makeUIView(context: Context) -> FittingMap {
+        let m = FittingMap()
         m.delegate = context.coordinator
         m.isUserInteractionEnabled = interactive
         m.showsCompass = interactive
@@ -83,7 +92,7 @@ struct PisteMapView: UIViewRepresentable {
         return m
     }
 
-    func updateUIView(_ m: MKMapView, context: Context) {
+    func updateUIView(_ m: FittingMap, context: Context) {
         let c = context.coordinator
         if c.satellite != satellite {
             c.satellite = satellite
@@ -93,6 +102,19 @@ struct PisteMapView: UIViewRepresentable {
         if let t = target, c.target?.center.latitude != t.center.latitude || c.target?.center.longitude != t.center.longitude { c.target = t; m.setRegion(t, animated: true) }
     }
 
+    /// A map that waits with fitting until it knows its own size; before that MapKit picks a far too wide view.
+    final class FittingMap: MKMapView {
+        private var pending: (MKMapRect, UIEdgeInsets)?
+        func fit(_ r: MKMapRect, _ e: UIEdgeInsets) { pending = (r, e); setNeedsLayout() }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard let (r, e) = pending, bounds.width > e.left + e.right + 40, bounds.height > e.top + e.bottom + 40 else { return }
+            pending = nil
+            setVisibleMapRect(r, edgePadding: e, animated: false)
+        }
+    }
+
+    final class PisteAreas: MKMultiPolygon { var grade = 0 }
     final class PisteLines: MKMultiPolyline { var kind = PisteMap.Line.run; var grade = 0 }
     final class TrackLine: MKPolyline { var kind = Kind.pause; var speed: Double?; var isEdge = false }
     final class PisteLabel: NSObject, MKAnnotation {
@@ -106,17 +128,18 @@ struct PisteMapView: UIViewRepresentable {
         var target: MKCoordinateRegion?
         private var lines: [TrackLine] = []
         private var pistes: [PisteLines] = []
+        private var slopes: [PisteAreas] = []
         private var labels: [PisteLabel] = []
         private var loaded: MKMapRect?
         private var loadedZoom = 0.0
         private var job: Task<Void, Never>?
 
-        func show(_ t: [Track], on m: MKMapView, fit: Bool) {
+        func show(_ t: [Track], on m: FittingMap, fit: Bool) {
             let first = tracks.isEmpty || tracks.map(\.key).first?.prefix(36) != t.map(\.key).first?.prefix(36)
             tracks = t
             m.removeOverlays(lines)
             lines = []
-            // A white edge keeps the track readable on forest, rock and snow alike.
+            // An edge keeps the track readable on forest, rock and snow alike.
             for edge in [true, false] {
                 for l in t.flatMap(\.lines) where l.kind != .pause || !edge {
                     let p = TrackLine(coordinates: l.coordinates, count: l.coordinates.count)
@@ -125,17 +148,44 @@ struct PisteMapView: UIViewRepresentable {
                 }
             }
             m.addOverlays(lines, level: .aboveLabels)
-            if fit && (first || t.count > 1), let r = lines.map(\.boundingMapRect).reduce(nil, { (a: MKMapRect?, b) in a?.union(b) ?? b }) {
-                m.setVisibleMapRect(r, edgePadding: UIEdgeInsets(top: 34, left: 34, bottom: 34, right: 34), animated: false)
+            // With many days the newest one is shown; all together would span half the Alps.
+            let newest = (t.first?.lines ?? []).filter { $0.kind != .pause }.flatMap(\.coordinates).map(MKMapPoint.init)
+            if fit && first, let a = newest.first {
+                var r = MKMapRect(origin: a, size: .init(width: 0, height: 0))
+                for p in newest { r = r.union(MKMapRect(origin: p, size: .init(width: 0, height: 0))) }
+                m.fit(r, m.isUserInteractionEnabled ? UIEdgeInsets(top: 60, left: 36, bottom: 50, right: 36) : UIEdgeInsets(top: 26, left: 26, bottom: 26, right: 26))
             }
         }
 
-        func mapView(_ m: MKMapView, regionDidChangeAnimated animated: Bool) { load(m) }
+        func mapView(_ m: MKMapView, regionDidChangeAnimated animated: Bool) { load(m); resize(m) }
+
+        /// Thin lines from afar, wide ones close up. In steps, so scrolling costs nothing.
+        private var step = 1
+        private func resize(_ m: MKMapView) {
+            let s = m.region.span.latitudeDelta, now = s < 0.025 ? 0 : s < 0.09 ? 1 : 2
+            guard now != step else { return }
+            step = now
+            for o in m.overlays { if let r = m.renderer(for: o) { style(r, o); r.setNeedsDisplay() } }
+        }
+
+        private func style(_ r: MKOverlayRenderer, _ o: MKOverlay) {
+            if let p = o as? PisteLines, let r = r as? MKMultiPolylineRenderer {
+                let free = p.kind == .tour || p.grade >= 5
+                r.lineWidth = [2.6, 1.7, 1.0][step] * (p.kind == .lift || free ? 0.65 : 1)
+                r.strokeColor = p.kind == .lift ? UIColor(Color(light: 0x132A52, dark: 0xE8EEF8)).withAlphaComponent(0.85) : p.kind == .tour ? UIColor(Color(hex: 0xA56BD6)) : Grade.ui(p.grade).withAlphaComponent(0.85)
+                r.lineDashPattern = free ? [4, 5] : nil
+            }
+            if let p = o as? TrackLine, let r = r as? MKPolylineRenderer {
+                let w: CGFloat = [4.5, 3.2, 2.2][step] * (p.kind == .run ? 1 : p.kind == .pause ? 0.35 : 0.6)
+                r.lineWidth = p.isEdge ? w + [3, 2, 1.4][step] : w
+                r.strokeColor = p.isEdge ? (p.speed == nil ? UIColor(Ink.navy) : .white) : p.speed.map(speedColor) ?? trackColor(p.kind)
+            }
+        }
         func mapViewDidFinishLoadingMap(_ m: MKMapView) { load(m) }
 
         private func load(_ m: MKMapView) {
             let span = m.region.span.latitudeDelta, r = m.visibleMapRect
-            guard span < 0.45 else { if !pistes.isEmpty { m.removeOverlays(pistes); m.removeAnnotations(labels); pistes = []; labels = []; loaded = nil }; return }
+            guard span < 0.35 else { if !pistes.isEmpty { m.removeOverlays(pistes); m.removeOverlays(slopes); m.removeAnnotations(labels); pistes = []; slopes = []; labels = []; loaded = nil }; return }
             if let l = loaded, l.contains(r), loadedZoom / span < 1.8, span / loadedZoom < 1.8 { return }
             let big = r.insetBy(dx: -r.width * 0.5, dy: -r.height * 0.5)
             loaded = big; loadedZoom = span
@@ -143,19 +193,23 @@ struct PisteMapView: UIViewRepresentable {
             job?.cancel()
             job = Task { [weak self, weak m] in
                 guard let map = await Pistes.task.value else { return }
-                let (groups, names) = await Task.detached { () -> ([(PisteMap.Line, Int, [MKPolyline])], [(CLLocationCoordinate2D, String, PisteMap.Line, Int)]) in
-                    var g: [Int: [MKPolyline]] = [:], names: [(CLLocationCoordinate2D, String, PisteMap.Line, Int)] = [], used = Set<String>()
+                let (groups, areas, names) = await Task.detached { () -> ([(PisteMap.Line, Int, [MKPolyline])], [Int: [MKPolygon]], [(CLLocationCoordinate2D, String, PisteMap.Line, Int)]) in
+                    var g: [Int: [MKPolyline]] = [:], areas: [Int: [MKPolygon]] = [:], names: [(CLLocationCoordinate2D, String, PisteMap.Line, Int)] = [], used = Set<String>()
                     for i in map.lines(west: sw.longitude, south: sw.latitude, east: ne.longitude, north: ne.latitude) {
                         let f = map.features[i]
-                        if f.kind == .tour && span > 0.2 { continue }
+                        // Off-piste routes and tours only close up; from afar they look like pistes nobody can find.
+                        if (f.kind == .tour || f.kind == .run && f.grade >= 5) && span > 0.09 || f.isArea && span > 0.09 { continue }
                         let c = map.coordinates(i).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+                        if f.isArea { areas[f.grade, default: []].append(MKPolygon(coordinates: c, count: c.count)); continue }
                         g[Int(f.kind.rawValue) * 16 + (f.kind == .run ? f.grade : 0), default: []].append(MKPolyline(coordinates: c, count: c.count))
                         if span < 0.07, f.kind != .tour, !f.name.isEmpty, names.count < 90, used.insert(f.name).inserted { names.append((c[c.count / 2], f.name, f.kind, f.grade)) }
                     }
-                    return (g.sorted { $0.key < $1.key }.map { (PisteMap.Line(rawValue: UInt8($0.key / 16))!, $0.key % 16, $0.value) }, names)
+                    return (g.sorted { $0.key < $1.key }.map { (PisteMap.Line(rawValue: UInt8($0.key / 16))!, $0.key % 16, $0.value) }, areas, names)
                 }.value
                 guard !Task.isCancelled, let self, let m else { return }
-                m.removeOverlays(self.pistes); m.removeAnnotations(self.labels)
+                m.removeOverlays(self.pistes); m.removeOverlays(self.slopes); m.removeAnnotations(self.labels)
+                self.slopes = areas.map { let p = PisteAreas($0.value); p.grade = $0.key; return p }
+                m.addOverlays(self.slopes, level: .aboveRoads)
                 self.pistes = groups.map { let p = PisteLines($0.2); p.kind = $0.0; p.grade = $0.1; return p }
                 self.labels = names.map { PisteLabel($0.0, $0.1, $0.2 == .lift ? UIColor(Ink.navy) : Grade.ui($0.3)) }
                 m.addOverlays(self.pistes, level: .aboveRoads); m.addAnnotations(self.labels)
@@ -163,20 +217,9 @@ struct PisteMapView: UIViewRepresentable {
         }
 
         func mapView(_ m: MKMapView, rendererFor o: MKOverlay) -> MKOverlayRenderer {
-            if let p = o as? PisteLines {
-                let r = MKMultiPolylineRenderer(multiPolyline: p)
-                r.lineWidth = p.kind == .lift ? 1.6 : 2.4
-                r.strokeColor = p.kind == .lift ? UIColor(Color(light: 0x132A52, dark: 0xE8EEF8)) : p.kind == .tour ? UIColor(Color(hex: 0x8E4FC2)) : Grade.ui(p.grade).withAlphaComponent(0.8)
-                if p.kind == .tour { r.lineDashPattern = [4, 5] }
-                return r
-            }
-            if let p = o as? TrackLine {
-                let r = MKPolylineRenderer(polyline: p)
-                r.lineCap = .round; r.lineJoin = .round
-                if p.isEdge { r.strokeColor = .white; r.lineWidth = 7 }
-                else { r.strokeColor = p.speed.map(speedColor) ?? UIColor(p.kind.color); r.lineWidth = p.kind == .pause ? 1.5 : 4 }
-                return r
-            }
+            if let p = o as? PisteAreas { let r = MKMultiPolygonRenderer(multiPolygon: p); r.fillColor = Grade.ui(p.grade).withAlphaComponent(0.22); return r }
+            if let p = o as? PisteLines { let r = MKMultiPolylineRenderer(multiPolyline: p); style(r, p); return r }
+            if let p = o as? TrackLine { let r = MKPolylineRenderer(polyline: p); r.lineCap = .round; r.lineJoin = .round; style(r, p); return r }
             return MKOverlayRenderer(overlay: o)
         }
 
@@ -206,7 +249,7 @@ struct FullMap: View {
         PisteMapView(tracks: [track]).ignoresSafeArea()
             .overlay(alignment: .top) {
                 HStack {
-                    RoundButton(icon: "xmark", label: L("Close")) { dismiss() }
+                    RoundButton(icon: "xmark", label: L("Close")) { dismiss() }.accessibilityIdentifier("map.close")
                     Spacer()
                     RoundButton(icon: satellite ? "map" : "globe.europe.africa.fill", label: L("Change map")) { satellite.toggle() }
                 }

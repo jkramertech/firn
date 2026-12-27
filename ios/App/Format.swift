@@ -49,7 +49,6 @@ extension Day {
 func seasonName(_ y: Int) -> String { "\(y)/" + String(format: "%02d", (y + 1) % 100) }
 
 extension Kind {
-    var icon: String { stateIcon(rawValue) }
     var label: String {
         switch self {
         case .run: L("Run")

@@ -147,7 +147,7 @@ struct DayView: View {
                 .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { full = true } }
                 .accessibilityLabel(L("Map of the day")).accessibilityAddTraits(.isButton)
             HStack(spacing: 0) {
-                Button { full = true } label: { Label(L("Open map"), systemImage: "map").frame(maxWidth: .infinity).frame(height: 52) }
+                Button { full = true } label: { Label(L("Open map"), systemImage: "map").frame(maxWidth: .infinity).frame(height: 52) }.accessibilityIdentifier("day.map")
                 Divider().frame(height: 26)
                 Button { replay = true } label: { Label(L("Replay"), systemImage: "play.fill").frame(maxWidth: .infinity).frame(height: 52) }
                     .disabled(points.count < 10).accessibilityIdentifier("day.replay")
@@ -306,7 +306,7 @@ struct SegmentView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu(L("Correct")) {
                         Section(L("This was")) {
-                            ForEach([Kind.run, .lift, .climb], id: \.self) { k in if k != s.kind { Button(k.label, systemImage: k.icon) { correct(k) } } }
+                            ForEach([Kind.run, .lift, .climb], id: \.self) { k in if k != s.kind { Button(k.label) { correct(k) } } }
                             Button(L("Nothing, ignore it"), systemImage: "xmark") { correct(nil) }
                         }
                         if !day.corrections.isEmpty { Button(L("Undo all corrections"), systemImage: "arrow.uturn.backward") { store.edit(day, analyse: true) { $0.corrections = [] }; dismiss() } }

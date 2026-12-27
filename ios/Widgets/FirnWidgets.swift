@@ -11,14 +11,14 @@ struct SkiLiveActivity: Widget {
             LockScreen(state: c.state, started: c.attributes.started).activityBackgroundTint(Ink.navy).activitySystemActionForegroundColor(.white)
         } dynamicIsland: { c in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Label(stateName(c.state.state), systemImage: stateIcon(c.state.state)).font(.archivo(16, 750, scales: false)) }
+                DynamicIslandExpandedRegion(.leading) { Label { Text(stateName(c.state.state)) } icon: { StateIcon(state: c.state.state) }.font(.archivo(16, 750, scales: false)) }
                 DynamicIslandExpandedRegion(.trailing) { Text(c.attributes.started, style: .timer).font(.archivo(16, 700, scales: false)).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 80, alignment: .trailing) }
                 DynamicIslandExpandedRegion(.bottom) { Numbers(state: c.state) }
             } compactLeading: {
-                Image(systemName: stateIcon(c.state.state)).foregroundStyle(Ink.sun)
+                StateIcon(state: c.state.state).foregroundStyle(Ink.sun)
             } compactTrailing: {
                 Text(c.state.descent).font(.archivo(14, 800, width: 84, scales: false)).monospacedDigit()
-            } minimal: { Image(systemName: stateIcon(c.state.state)).foregroundStyle(Ink.sun) }
+            } minimal: { StateIcon(state: c.state.state).foregroundStyle(Ink.sun) }
             .keylineTint(Ink.sun)
         }
     }
@@ -31,7 +31,7 @@ struct LockScreen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: stateIcon(state.state)).foregroundStyle(Ink.sun)
+                StateIcon(state: state.state).foregroundStyle(Ink.sun)
                 Text(state.place.isEmpty ? stateName(state.state) : state.place).lineLimit(1)
                 Spacer()
                 Text(started, style: .timer).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 80, alignment: .trailing)
