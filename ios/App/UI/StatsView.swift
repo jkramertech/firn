@@ -20,7 +20,7 @@ struct StatsView: View {
                 }
                 .padding(.horizontal, 16).padding(.bottom, 30)
             }
-            .background(Ink.page)
+            .background(Ink.page).calmTop()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { DayView(id: $0) }
         }
@@ -77,7 +77,7 @@ struct StatsView: View {
     private func hero(_ d: [Day], _ t: Totals) -> some View {
         let p = season.map { [Palette.morning, .evening, .noon, .glow][$0 % 4] } ?? .night
         return ZStack(alignment: .topLeading) {
-            Mountains(palette: p, ridge: d.max { $0.totals.descent < $1.totals.descent }?.ridge ?? [], seed: season ?? 1, horizon: 0.34)
+            Mountains(palette: p, ridge: d.max { $0.totals.descent < $1.totals.descent }?.ridge ?? [], seed: season ?? 1, horizon: 0.47, foot: 0.69)
             VStack(alignment: .leading, spacing: 0) {
                 Text(Unit.number(Unit.heightValue(t.descent))).font(.poster(72)).tracking(-2).lineLimit(1).minimumScaleFactor(0.5)
                 Text(Unit.imperial ? L("feet down") : L("metres down")).font(.archivo(20, 800, width: 86, scales: false))

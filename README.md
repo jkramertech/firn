@@ -12,9 +12,9 @@ A ski tracker for iPhone. You press Start in the morning and Stop in the evening
 ## Install
 
 Firn is not in the App Store. With [SideStore](https://sidestore.io), add this source, or open the IPA of the
-[latest release](https://github.com/jkramer5103/firn/releases/latest):
+[latest release](https://github.com/jkramertech/firn/releases/latest):
 
-    https://github.com/jkramer5103/firn/releases/latest/download/source.json
+    https://github.com/jkramertech/firn/releases/latest/download/source.json
 
 If SideStore asks, keep the app extension: it is the lock screen view. With a free Apple ID the app has to be refreshed every seven days.
 Needs iOS 17.

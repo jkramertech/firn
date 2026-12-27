@@ -25,7 +25,7 @@ struct DaysView: View {
                 }
                 .padding(20)
             }
-            .background(Ink.page)
+            .background(Ink.page).calmTop()
             .navigationDestination(for: UUID.self) { DayView(id: $0) }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -52,7 +52,7 @@ struct DayCard: View {
     var body: some View {
         let p = Palette.of(day), t = day.totals
         ZStack(alignment: .topLeading) {
-            Mountains(palette: p, ridge: day.ridge, seed: day.seed, horizon: 0.30)
+            Mountains(palette: p, ridge: day.ridge, seed: day.seed, horizon: 0.42, foot: 0.7)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(day.name).font(.archivo(20, 850, width: 86, relativeTo: .title3)).lineLimit(1)

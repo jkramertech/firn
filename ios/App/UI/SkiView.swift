@@ -28,7 +28,7 @@ struct SkiView: View {
     private var idle: some View {
         let p = Palette.now(), season = store.days.first?.season, days = store.days.filter { $0.season == season }
         return ZStack {
-            Mountains(palette: p, ridge: store.days.first?.ridge ?? [], horizon: 0.36).ignoresSafeArea()
+            Mountains(palette: p, ridge: store.days.first?.ridge ?? [], horizon: 0.36, foot: 0.56).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
                 Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide))).font(.archivo(17, 700))
                 Text(L("Ready to ski")).font(.poster(62)).tracking(-1.5).lineSpacing(-8).minimumScaleFactor(0.6).padding(.top, 6)
@@ -72,24 +72,24 @@ struct SkiView: View {
             TabView(selection: $page) {
                 speedPage(day).tag(0)
                 statsPage(day).tag(1)
-                PisteMapView(tracks: tracks, follow: true, bottomInset: 60).ignoresSafeArea(edges: .top).tag(2)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(L("Today")).font(.poster(46))
                         if day.segments.isEmpty { Text(L("Runs and lifts appear here as you ski them.")).foregroundStyle(Ink.quiet) }
                         else { SegmentList(day: day, newestFirst: true).panel() }
                     }
-                    .padding(20).padding(.bottom, 40)
+                    .padding(20).padding(.bottom, 70)
                 }
-                .background(Ink.page).tag(3)
+                .background(Ink.page).tag(2)
+                PisteMapView(tracks: tracks, follow: true, bottomInset: 70).ignoresSafeArea(edges: .top).tag(3)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
-            .background(page == 0 ? Palette.now().near : Ink.page)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .background { if page == 0 { VStack(spacing: 0) { Palette.now().sky; Palette.now().near }.ignoresSafeArea() } else { Ink.page.ignoresSafeArea() } }
+            .overlay(alignment: .bottom) { pages }
             .overlay(alignment: .top) { warning }
             // The line on the map follows every few seconds, and only while someone looks at it.
-            .task(id: page == 2 ? recorder.revision : -1) {
-                guard page == 2 else { return }
+            .task(id: page == 3 ? recorder.revision : -1) {
+                guard page == 3 else { return }
                 let p = recorder.points
                 tracks = [await Task.detached { Track(day: day, points: p) }.value]
             }
@@ -99,7 +99,7 @@ struct SkiView: View {
     private func speedPage(_ day: Day) -> some View {
         let p = Palette.now(), t = day.totals
         return ZStack {
-            Mountains(palette: p, ridge: day.ridge, horizon: 0.40).ignoresSafeArea()
+            Mountains(palette: p, ridge: day.ridge, horizon: 0.40, foot: 0.56).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Label { Text(headline) } icon: { StateIcon(state: recorder.state.rawValue, lift: recorder.liftType) }.font(.archivo(20, 800, width: 90, scales: false)).lineLimit(1)
@@ -120,15 +120,30 @@ struct SkiView: View {
                     }
                     HoldButton(text: stopping ? L("Saving") : L("Hold to stop"), action: stop)
                 }
-                .foregroundStyle(p.onNear).padding(.bottom, 34)
+                .foregroundStyle(p.onNear).padding(.bottom, 54)
             }
             .foregroundStyle(p.onSky)
             .padding(24)
         }
     }
 
+    /// Swiping works too, but not out of the map, which moves itself. Large enough for gloves.
+    private var pages: some View {
+        HStack(spacing: 4) {
+            ForEach(Array([("speedometer", L("Speed")), ("number", L("Stats")), ("list.bullet", L("Runs and lifts")), ("map.fill", L("Map"))].enumerated()), id: \.offset) { i, x in
+                Button { withAnimation { page = i } } label: {
+                    Image(systemName: x.0).font(.system(size: 18, weight: .bold)).frame(width: 62, height: 44)
+                        .background(page == i ? Ink.red : .clear, in: Capsule()).foregroundStyle(page == i ? .white : Ink.text).contentShape(Rectangle())
+                }
+                .accessibilityLabel(x.1).accessibilityIdentifier("page.\(i)").accessibilityAddTraits(page == i ? .isSelected : [])
+            }
+        }
+        .padding(4).background(Ink.card, in: Capsule()).padding(.bottom, 8)
+    }
+
     private var headline: String {
-        recorder.state == .run ? L("Run %d", max(1, recorder.runNumber)) : stateName(recorder.state.rawValue)
+        if recorder.state == .pause && recorder.runNumber == 0 { return L("Recording") }
+        return recorder.state == .run ? L("Run %d", max(1, recorder.runNumber)) : stateName(recorder.state.rawValue)
     }
 
     private func statsPage(_ day: Day) -> some View {
@@ -148,7 +163,7 @@ struct SkiView: View {
                 ])
                 TimeSplit(totals: t)
             }
-            .padding(20).padding(.bottom, 40)
+            .padding(20).padding(.bottom, 70)
         }
         .background(Ink.page)
     }

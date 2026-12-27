@@ -31,7 +31,9 @@ struct Mountains: View {
     var ridge: [Double] = []
     var seed = 0
     /// Where the sky ends for the highest peak, as a share of the height.
-    var horizon = 0.34
+    var horizon = 0.44
+    /// Where the ridge ends and the snow begins. Text on the ground is safe from a tenth below this.
+    var foot = 0.68
 
     private static let plain: [Double] = [0.15, 0.62, 0.38, 1, 0.45, 0.72, 0.2]
 
@@ -39,26 +41,34 @@ struct Mountains: View {
     static func corners(_ r: [Double]) -> [CGPoint] {
         guard r.count > 8 else { return plain.enumerated().map { CGPoint(x: Double($0.offset) / Double(plain.count - 1), y: $0.element) } }
         let p = r.enumerated().map { CGPoint(x: Double($0.offset) / Double(r.count - 1), y: $0.element) }
-        var keep: Set<Int> = [0, p.count - 1], stack = [(0, p.count - 1)]
-        while let (a, b) = stack.popLast() {
-            var best = 0.13, at = -1
-            for i in (a + 1)..<max(a + 1, b) {
-                let t = (p[i].x - p[a].x) / (p[b].x - p[a].x), d = abs(p[i].y - (p[a].y + (p[b].y - p[a].y) * t))
-                if d > best { best = d; at = i }
+        // A day of many laps would become a row of needles, so it keeps only its larger shapes.
+        for limit in stride(from: 0.13, through: 0.6, by: 0.05) {
+            var keep: Set<Int> = [0, p.count - 1], stack = [(0, p.count - 1)]
+            while let (a, b) = stack.popLast() {
+                var best = limit, at = -1
+                for i in (a + 1)..<max(a + 1, b) {
+                    let t = (p[i].x - p[a].x) / (p[b].x - p[a].x), d = abs(p[i].y - (p[a].y + (p[b].y - p[a].y) * t))
+                    if d > best { best = d; at = i }
+                }
+                if at > 0 { keep.insert(at); stack += [(a, at), (at, b)] }
             }
-            if at > 0 { keep.insert(at); stack += [(a, at), (at, b)] }
+            if keep.count <= 10 { return keep.sorted().map { p[$0] } }
         }
-        return keep.sorted().map { p[$0] }
+        // Even laps on one lift: every sixth part of the day at its highest and lowest.
+        return stride(from: 0, to: p.count, by: 15).flatMap { k -> [CGPoint] in
+            let part = p[k..<min(p.count, k + 15)]
+            return [part.min { $0.y < $1.y }!, part.max { $0.y < $1.y }!].sorted { $0.x < $1.x }
+        }
     }
 
     var body: some View {
         Canvas { g, size in
             let w = size.width, h = size.height
             let c = Self.corners(ridge), peak = c.max { $0.y < $1.y }!
-            let top = h * horizon, foot = h * min(0.72, horizon + 0.34)
+            let top = h * horizon, foot = h * self.foot
             func at(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * w, y: foot - (foot - top) * (0.12 + 0.88 * p.y)) }
             // The sun stands on the emptier side of the sky.
-            let r = w * 0.14, side = peak.x > 0.5 ? 0.24 : 0.76
+            let r = min(w * 0.14, h * 0.17), side = peak.x > 0.5 ? 0.24 : 0.76
             g.fill(Path(ellipseIn: CGRect(x: w * side - r, y: top - r * 0.7, width: 2 * r, height: 2 * r)), with: .color(palette.sun))
             var far = Path()
             far.move(to: CGPoint(x: 0, y: h))
@@ -100,7 +110,7 @@ struct DayPoster: View {
     var body: some View {
         let p = Palette.of(day), t = day.totals
         ZStack(alignment: .topLeading) {
-            Mountains(palette: p, ridge: day.ridge, seed: day.seed, horizon: 0.36)
+            Mountains(palette: p, ridge: day.ridge, seed: day.seed)
             VStack(alignment: .leading, spacing: 0) {
                 Text(Unit.number(Unit.heightValue(t.descent)))
                     .font(.poster(86 * size)).tracking(-2.5 * size).lineLimit(1).minimumScaleFactor(0.6)

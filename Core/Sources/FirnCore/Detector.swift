@@ -276,7 +276,8 @@ public enum Detector {
         }
         if climb > 0.12 { return pace > 1.5 || climb > 0.45 ? .lift : .climb }
         if climb < -0.2 || pace > 2.5 { return before == .lift && climb > -0.1 ? .lift : .run }
-        return before == .pause ? .run : before
+        // Walking on the flat does not end a break, and is no run before the first one.
+        return before
     }
 
     static func ridge(_ t: Track) -> [Double] {

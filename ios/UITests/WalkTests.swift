@@ -37,7 +37,8 @@ final class WalkTests: XCTestCase {
         app.descendants(matching: .any)["day.map"].tap(); sleep(8); shot("03b-full-map")
         app.buttons["map.close"].tap(); sleep(1)
         for i in 4...8 { app.swipeUp(velocity: 900); sleep(i == 4 ? 6 : 1); shot("0\(i)-day") }
-        app.scrollViews.buttons.element(boundBy: app.scrollViews.buttons.count - 1).tap()
+        let run = app.buttons.matching(identifier: "segment.run").allElementsBoundByIndex.last { $0.isHittable }
+        XCTAssertNotNil(run); run?.tap()
         sleep(6); shot("09-run"); app.swipeUp(); sleep(1); shot("10-run")
     }
 
@@ -68,11 +69,9 @@ final class WalkTests: XCTestCase {
         launch("de", live: true)
         XCTAssert(app.descendants(matching: .any)["stop"].waitForExistence(timeout: 60))
         sleep(3); shot("21-live")
-        for (i, n) in ["22-live-stats", "23-live-map", "24-live-runs"].enumerated() {
-            let y = i == 2 ? 0.2 : 0.5
-            app.coordinate(withNormalizedOffset: .init(dx: 0.96, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: y)))
-            sleep(i == 1 ? 9 : 2); shot(n)
-        }
+        for (i, n) in ["22-live-stats", "23-live-runs", "24-live-map"].enumerated() { app.buttons["page.\(i + 1)"].tap(); sleep(i == 2 ? 9 : 2); shot(n) }
+        app.buttons["page.0"].tap(); sleep(1)
+        XCTAssert(app.descendants(matching: .any)["stop"].isHittable, "No way back from the map")
     }
 
     /// The real recorder: permission, simulated movement, hold to stop.

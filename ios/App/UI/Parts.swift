@@ -38,6 +38,11 @@ struct Heading: View {
 }
 
 extension View {
+    /// Keeps scrolled text from running into the clock where there is no navigation bar.
+    func calmTop() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background(Ink.page.opacity(0.95).ignoresSafeArea(edges: .top)) }
+    }
+
     func panel() -> some View {
         frame(maxWidth: .infinity, alignment: .leading).padding(18).background(Ink.card, in: RoundedRectangle(cornerRadius: 18))
     }
@@ -130,7 +135,7 @@ struct SegmentList: View {
         VStack(spacing: 0) {
             ForEach(newestFirst ? rows.reversed() : rows, id: \.0.id) { s, i in
                 Button { select?(s) } label: { SegmentRow(segment: s, number: i, zone: day.timeZone) }
-                    .buttonStyle(.plain).disabled(select == nil || s.kind == .pause)
+                    .buttonStyle(.plain).disabled(select == nil || s.kind == .pause).accessibilityIdentifier("segment.\(s.kind.rawValue)")
                 if s.id != (newestFirst ? rows.first : rows.last)?.0.id { Divider().overlay(Ink.line) }
             }
         }
