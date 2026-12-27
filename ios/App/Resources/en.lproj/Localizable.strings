@@ -24,7 +24,6 @@
 "Cable car" = "Cable car";
 "Cancel" = "Cancel";
 "Chairlift" = "Chairlift";
-"Change map" = "Change map";
 "Chart" = "Chart";
 "Choose a backup folder" = "Choose a backup folder";
 "Climb" = "Climb";
@@ -80,8 +79,10 @@
 "Most downhill" = "Most downhill";
 "Most runs" = "Most runs";
 "Most time skiing" = "Most time skiing";
+"My lifts" = "My lifts";
 "Name and note" = "Name and note";
 "Name of the ski area" = "Name of the ski area";
+"Next run" = "Next run";
 "No account, no feed, no subscription. Your days stay on this phone and in the backup folder you choose." = "No account, no feed, no subscription. Your days stay on this phone and in the backup folder you choose.";
 "No runs were recorded" = "No runs were recorded";
 "No ski days yet. Record one, or bring your history from Ski Tracks: there, choose Settings, Tools, Backup, then import the Backup.zip here." = "No ski days yet. Record one, or bring your history from Ski Tracks: there, choose Settings, Tools, Backup, then import the Backup.zip here.";
@@ -98,6 +99,7 @@
 "Play" = "Play";
 "Position" = "Position";
 "Precise Location is off. Turn it on in Settings." = "Precise Location is off. Turn it on in Settings.";
+"Previous run" = "Previous run";
 "Profile of the day" = "Profile of the day";
 "Ready to ski" = "Ready to ski";
 "Recording" = "Recording";
@@ -153,6 +155,7 @@
 "Units" = "Units";
 "Version" = "Version";
 "Waiting and standing" = "Waiting and standing";
+"Whole day" = "Whole day";
 "Your days" = "Your days";
 "Your numbers appear after the first ski day." = "Your numbers appear after the first ski day.";
 "altitude per hour" = "altitude per hour";

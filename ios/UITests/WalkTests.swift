@@ -35,6 +35,19 @@ final class WalkTests: XCTestCase {
         XCTAssert(app.buttons["day.menu"].waitForExistence(timeout: 10))
         sleep(2); shot("03-day")
         app.descendants(matching: .any)["day.map"].tap(); sleep(8); shot("03b-full-map")
+        app.buttons["map.next"].tap(); sleep(3); shot("03c-first-run")
+        app.buttons["map.previous"].tap(); sleep(1)
+        let layers = app.buttons["map.layers"]
+        layers.tap(); sleep(1); shot("03d-layers")
+        app.descendants(matching: .any)["My lifts"].firstMatch.tap(); sleep(2); shot("03e-descents")
+        layers.tap()
+        app.descendants(matching: .any)["Pistes and lifts"].firstMatch.tap(); sleep(3); shot("03f-pistes")
+        layers.tap()
+        app.descendants(matching: .any)["Pistes and lifts"].firstMatch.tap()
+        layers.tap()
+        app.descendants(matching: .any)["Satellite"].firstMatch.tap(); sleep(5); shot("03g-satellite")
+        layers.tap()
+        app.descendants(matching: .any)["Satellite"].firstMatch.tap()
         app.buttons["map.close"].tap(); sleep(1)
         for i in 4...8 { app.swipeUp(velocity: 900); sleep(i == 4 ? 6 : 1); shot("0\(i)-day") }
         let run = app.buttons.matching(identifier: "segment.run").allElementsBoundByIndex.last { $0.isHittable }
@@ -51,6 +64,10 @@ final class WalkTests: XCTestCase {
         for i in 12...14 { app.swipeUp(velocity: 900); sleep(1); shot("\(i)-stats") }
         tab(3); sleep(10); shot("15-map")
         tab(4); shot("16-settings"); app.swipeUp(); sleep(1); shot("17-settings")
+        tab(1)
+        app.scrollViews.buttons.firstMatch.tap()
+        app.descendants(matching: .any)["day.map"].tap(); sleep(5); shot("18-day-map")
+        app.buttons["map.next"].tap(); sleep(3); shot("19-run-map")
     }
 
     func testReplay() {

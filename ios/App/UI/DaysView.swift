@@ -134,7 +134,7 @@ struct DayView: View {
         .sheet(item: $shared) { ShareSheet(items: $0.items) }
         .sheet(isPresented: $editing) { if let day { EditView(day: day) } }
         .sheet(isPresented: $trimming) { if let day { TrimView(day: day) } }
-        .fullScreenCover(isPresented: $full) { if let day { FullMap(track: Track(day: day, points: points), title: day.name) } }
+        .fullScreenCover(isPresented: $full) { if let day { FullMap(day: day, track: Track(day: day, points: points, speedTop: day.totals.maxSpeed)) } }
         .fullScreenCover(isPresented: $replay) { if let day { ReplayView(day: day, points: points) } }
         .confirmationDialog(L("Delete this day?"), isPresented: $deleting, titleVisibility: .visible) {
             Button(L("Delete day"), role: .destructive) { if let day { dismiss(); store.delete(day) } }
@@ -143,7 +143,7 @@ struct DayView: View {
 
     private func map(_ day: Day) -> some View {
         VStack(spacing: 0) {
-            PisteMapView(tracks: points.isEmpty ? [] : [Track(day: day, points: points)], interactive: false).frame(height: 280)
+            PisteMapView(tracks: points.isEmpty ? [] : [Track(day: day, points: points, speedTop: day.totals.maxSpeed)], interactive: false).frame(height: 280)
                 .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { full = true } }
                 .accessibilityLabel(L("Map of the day")).accessibilityAddTraits(.isButton)
             HStack(spacing: 0) {
@@ -278,9 +278,9 @@ struct SegmentView: View {
                         Text("\(s.kind.label), \(Unit.clock(s.start, day.timeZone)) – \(Unit.clock(s.end, day.timeZone))").foregroundStyle(Ink.quiet)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    PisteMapView(tracks: [Track(day: day, points: p, bySpeed: s.kind == .run)]).frame(height: 320).clipShape(RoundedRectangle(cornerRadius: 18))
+                    PisteMapView(tracks: [Track(day: day, points: p, speedTop: s.kind == .run ? s.maxSpeed : 0)]).frame(height: 320).clipShape(RoundedRectangle(cornerRadius: 18))
                     if s.kind == .run && p.count > 5 {
-                        SpeedLegend(top: s.maxSpeed)
+                        if s.maxSpeed > 0 { SpeedLegend(top: s.maxSpeed) }
                         RunChart(points: p)
                     }
                     StatBlock(title: s.kind.label, stats: stats(s))

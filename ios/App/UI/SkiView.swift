@@ -81,7 +81,7 @@ struct SkiView: View {
                     .padding(20).padding(.bottom, 70)
                 }
                 .background(Ink.page).tag(2)
-                PisteMapView(tracks: tracks, follow: true, bottomInset: 70).ignoresSafeArea(edges: .top).tag(3)
+                PisteMapView(tracks: tracks, follow: true, bottomInset: 70, showPistes: true).ignoresSafeArea(edges: .top).tag(3)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .background { if page == 0 { VStack(spacing: 0) { Palette.now().sky; Palette.now().near }.ignoresSafeArea() } else { Ink.page.ignoresSafeArea() } }

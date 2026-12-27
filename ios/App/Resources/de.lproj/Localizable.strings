@@ -24,7 +24,6 @@
 "Cable car" = "Luftseilbahn";
 "Cancel" = "Abbrechen";
 "Chairlift" = "Sessellift";
-"Change map" = "Karte wechseln";
 "Chart" = "Diagramm";
 "Choose a backup folder" = "Ordner für die Sicherung wählen";
 "Climb" = "Aufstieg";
@@ -80,8 +79,10 @@
 "Most downhill" = "Meiste Höhenmeter";
 "Most runs" = "Meiste Abfahrten";
 "Most time skiing" = "Längste Skizeit";
+"My lifts" = "Meine Liftfahrten";
 "Name and note" = "Name und Notiz";
 "Name of the ski area" = "Name des Skigebiets";
+"Next run" = "Nächste Abfahrt";
 "No account, no feed, no subscription. Your days stay on this phone and in the backup folder you choose." = "Kein Konto, kein Feed, kein Abo. Deine Tage bleiben auf diesem Handy und in dem Ordner, den du für die Sicherung wählst.";
 "No runs were recorded" = "Keine Abfahrten aufgenommen";
 "No ski days yet. Record one, or bring your history from Ski Tracks: there, choose Settings, Tools, Backup, then import the Backup.zip here." = "Noch keine Skitage. Nimm einen auf oder hol deine alten aus Ski Tracks: dort Einstellungen, Werkzeuge, Backup wählen und die Backup.zip hier importieren.";
@@ -98,6 +99,7 @@
 "Play" = "Abspielen";
 "Position" = "Position";
 "Precise Location is off. Turn it on in Settings." = "Genauer Standort ist aus. Schalte ihn in den Einstellungen ein.";
+"Previous run" = "Vorherige Abfahrt";
 "Profile of the day" = "Profil des Tages";
 "Ready to ski" = "Bereit zum Skifahren";
 "Recording" = "Aufnahme läuft";
@@ -153,6 +155,7 @@
 "Units" = "Einheiten";
 "Version" = "Version";
 "Waiting and standing" = "Warten und Stehen";
+"Whole day" = "Ganzer Tag";
 "Your days" = "Deine Tage";
 "Your numbers appear after the first ski day." = "Deine Zahlen erscheinen nach dem ersten Skitag.";
 "altitude per hour" = "Höhenmeter pro Stunde";

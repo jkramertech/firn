@@ -7,7 +7,7 @@ let importTypes: [UTType] = [.zip, UTType(filenameExtension: "skiz") ?? .data, U
 struct SettingsView: View {
     @Environment(Store.self) private var store
     @AppStorage("imperial") private var imperial = false
-    @AppStorage("satellite") private var satellite = true
+    @AppStorage("satellite") private var satellite = false
     @AppStorage("awake") private var awake = false
     @AppStorage("backupName") private var backupName = ""
     private enum Picking { case files, folder, restore }
