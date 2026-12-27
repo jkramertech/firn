@@ -37,7 +37,7 @@ jobs:
           set -o pipefail
           id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | test("SimRuntime.iOS")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-          xcrun simctl location "$id" start --speed=12 46.9800,10.3100 46.9700,10.3200 46.9600,10.3300
+          xcrun simctl location "$id" start --speed=12 46.9800,10.3100 46.9000,10.3200 46.9800,10.3300 46.9000,10.3400
           run() { xcodebuild "$@" -project ios/Firn.xcodeproj -scheme Firn -destination "id=$id" -derivedDataPath ios/build/dd -parallel-testing-enabled NO 2>&1 | tee -a ios/build/test.log | xcbeautify --renderer github-actions; }
           run build-for-testing
           bad=0

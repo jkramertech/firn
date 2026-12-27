@@ -90,7 +90,10 @@ final class WalkTests: XCTestCase {
         }
         let stop = app.descendants(matching: .any)["stop"]
         XCTAssert(stop.waitForExistence(timeout: 10))
-        sleep(10); shot("31-recording")
+        // The simulator drives along a line (see the workflow), so a speed has to show up.
+        let speed = app.staticTexts["speed"], moving = expectation(for: NSPredicate(format: "label != '0'"), evaluatedWith: speed)
+        XCTAssertEqual(XCTWaiter.wait(for: [moving], timeout: 40), .completed, "No speed while moving")
+        shot("31-recording")
         XCUIDevice.shared.press(.home); sleep(15)
         // Killed by iOS or by hand: the recording has to come back by itself.
         app.terminate(); app.launch()

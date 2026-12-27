@@ -155,7 +155,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             }
             if offsets > 0 { alt = relative + offset } else if let last { alt = Double(last.alt) }
         } else if l.verticalAccuracy <= 0, let last { alt = Double(last.alt) }
-        let good = l.speed >= 0 && l.speedAccuracy >= 0
+        // Below zero means iOS has no speed. A missing accuracy alone does not make it wrong.
+        let good = l.speed >= 0
         let p = Point(t: l.timestamp.timeIntervalSince1970, lat: l.coordinate.latitude, lon: l.coordinate.longitude, alt: Float(alt),
                       speed: good ? Float(l.speed) : -1, acc: Float(l.horizontalAccuracy), vacc: Float(l.verticalAccuracy))
         points.append(p)

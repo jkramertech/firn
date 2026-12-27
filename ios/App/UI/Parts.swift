@@ -134,8 +134,11 @@ struct SegmentList: View {
         let rows = day.segments.map { s -> (Segment, Int?) in if s.kind == .run { n += 1; return (s, n) }; return (s, nil) }
         VStack(spacing: 0) {
             ForEach(newestFirst ? rows.reversed() : rows, id: \.0.id) { s, i in
-                Button { select?(s) } label: { SegmentRow(segment: s, number: i, zone: day.timeZone) }
-                    .buttonStyle(.plain).disabled(select == nil || s.kind == .pause).accessibilityIdentifier("segment.\(s.kind.rawValue)")
+                // No disabled buttons: iOS greys them out, and these are for reading.
+                if let select, s.kind != .pause {
+                    Button { select(s) } label: { SegmentRow(segment: s, number: i, zone: day.timeZone) }
+                        .buttonStyle(.plain).accessibilityIdentifier("segment.\(s.kind.rawValue)")
+                } else { SegmentRow(segment: s, number: i, zone: day.timeZone) }
                 if s.id != (newestFirst ? rows.first : rows.last)?.0.id { Divider().overlay(Ink.line) }
             }
         }

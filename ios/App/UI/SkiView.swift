@@ -109,7 +109,7 @@ struct SkiView: View {
                 Text(recorder.place.isEmpty ? " " : recorder.place).font(.archivo(16, 600, scales: false)).lineLimit(1).padding(.top, 2)
                 Text(Unit.number(Unit.speedValue(recorder.speed)))
                     .font(.poster(168)).tracking(-6).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).padding(.vertical, -22).padding(.top, 8)
-                    .contentTransition(.numericText())
+                    .contentTransition(.numericText()).accessibilityIdentifier("speed")
                 HStack { Text(Unit.speedUnit); Spacer(); Text(L("Top %@", Unit.speed(t.maxSpeed))) }.font(.archivo(18, 750, scales: false))
                 Spacer()
                 VStack(spacing: 18) {
